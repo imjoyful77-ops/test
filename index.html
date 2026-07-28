@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>알람 - Spotify & Gemini AI</title>
+  <title>알람 - YouTube & Gemini AI</title>
   <style>
     :root {
       --primary-color: #10b981;
       --primary-hover: #059669;
-      --spotify-color: #1db954;
+      --youtube-color: #ff0000;
       --bg-color: #f0fdf4;
       --card-bg: #ffffff;
       --text-color: #1f2937;
@@ -50,20 +50,6 @@
       font-size: 24px;
       font-weight: 700;
       color: var(--primary-color);
-    }
-
-    .spotify-auth-btn {
-      background-color: var(--spotify-color);
-      color: white;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .tabs {
@@ -257,7 +243,7 @@
       background-color: var(--primary-hover);
     }
 
-    /* Playlist & Spotify Search Styling */
+    /* Playlist & YouTube Search Styling */
     .search-box {
       background-color: var(--card-bg);
       padding: 16px;
@@ -302,7 +288,7 @@
     }
 
     .search-results {
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
       border: 1px solid var(--border-color);
       border-radius: 8px;
@@ -315,6 +301,7 @@
       justify-content: space-between;
       padding: 8px 12px;
       border-bottom: 1px solid var(--border-color);
+      gap: 12px;
     }
 
     .search-result-item:last-child {
@@ -325,6 +312,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      flex: 1;
+      overflow: hidden;
     }
 
     .playlist-table {
@@ -351,8 +340,8 @@
     }
 
     .cover-img {
-      width: 44px;
-      height: 44px;
+      width: 56px;
+      height: 40px;
       border-radius: 6px;
       object-fit: cover;
       background-color: #e5e7eb;
@@ -398,7 +387,7 @@
       padding: 20px;
       border-radius: 16px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       display: flex;
       align-items: center;
       gap: 16px;
@@ -406,18 +395,20 @@
     }
 
     .top-song-info img {
-      width: 64px;
-      height: 64px;
+      width: 72px;
+      height: 52px;
       border-radius: 8px;
+      object-fit: cover;
     }
 
     .song-details h3 {
-      font-size: 18px;
+      font-size: 16px;
       margin-bottom: 4px;
+      line-height: 1.2;
     }
 
     .song-details p {
-      font-size: 14px;
+      font-size: 13px;
       opacity: 0.8;
     }
 
@@ -514,16 +505,23 @@
       gap: 8px;
       margin-top: 24px;
     }
+
+    #yt-player {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
   </style>
+  <script src="https://www.youtube.com/iframe_api"></script>
 </head>
 <body>
 
   <header>
     <div class="header-top">
       <h1>알람</h1>
-      <button id="spotify-login-btn" class="spotify-auth-btn" onclick="loginSpotify()">
-        <span>Spotify 연동</span>
-      </button>
+      <span style="font-size:12px; background:#fee2e2; color:#b91c1c; padding:4px 8px; border-radius:12px; font-weight:600;">YouTube Powered</span>
     </div>
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('alarm')">알람 설정</button>
@@ -544,8 +542,8 @@
     <div id="playlist-tab" class="tab-content">
       <div class="search-box">
         <div class="search-input-group">
-          <input type="text" id="song-input" class="playlist-input" placeholder="Spotify 음악 검색 (예: IU, BTS, Lofi)" onkeyup="handleSearchKey(event)">
-          <button class="btn" onclick="searchSpotify()">검색</button>
+          <input type="text" id="song-input" class="playlist-input" placeholder="YouTube 음악/가수/음원 검색" onkeyup="handleSearchKey(event)">
+          <button class="btn" onclick="searchYouTube()">검색</button>
         </div>
         <div id="search-results" class="search-results" style="display:none;"></div>
       </div>
@@ -554,9 +552,9 @@
         <thead>
           <tr>
             <th>순서</th>
-            <th>앨범커버</th>
+            <th>썸네일</th>
             <th>곡 제목</th>
-            <th>아티스트</th>
+            <th>채널명</th>
             <th>삭제</th>
           </tr>
         </thead>
@@ -570,10 +568,10 @@
   <!-- 알람 울림 화면 -->
   <div id="alarm-screen">
     <div class="top-song-info">
-      <img id="alarm-cover" src="" alt="Album Cover">
+      <img id="alarm-cover" src="" alt="Thumbnail">
       <div class="song-details">
         <h3 id="alarm-title">곡 제목</h3>
-        <p id="alarm-artist">아티스트</p>
+        <p id="alarm-artist">채널명</p>
       </div>
     </div>
     <h2 style="font-size: 44px; font-weight: 800; text-align: center;">상쾌한 아침입니다!</h2>
@@ -616,63 +614,32 @@
     </div>
   </div>
 
-  <audio id="audio-player"></audio>
+  <!-- YouTube Hidden Player Container -->
+  <div id="yt-player"></div>
 
   <script>
     let alarms = JSON.parse(localStorage.getItem('alarms') || '[]');
     let playlist = JSON.parse(localStorage.getItem('playlist') || '[]');
-    let spotifyAccessToken = localStorage.getItem('spotify_token') || null;
+    let ytPlayer = null;
 
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
-    window.onload = () => {
-      // Handle Spotify OAuth Redirect Hash
-      const hash = window.location.hash;
-      if (hash) {
-        const params = new URLSearchParams(hash.substring(1));
-        const token = params.get('access_token');
-        if (token) {
-          spotifyAccessToken = token;
-          localStorage.setItem('spotify_token', token);
-          window.location.hash = '';
+    // YouTube IFrame API Ready Handler
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        playerVars: {
+          'autoplay': 0,
+          'controls': 0
         }
-      }
+      });
+    }
 
-      updateSpotifyButtonStatus();
+    window.onload = () => {
       renderAlarms();
       renderPlaylist();
     };
-
-    function updateSpotifyButtonStatus() {
-      const btn = document.getElementById('spotify-login-btn');
-      if (spotifyAccessToken) {
-        btn.style.backgroundColor = '#10b981';
-        btn.innerHTML = '<span>Spotify 연동됨 ✓</span>';
-      } else {
-        btn.style.backgroundColor = '#1db954';
-        btn.innerHTML = '<span>Spotify 연동</span>';
-      }
-    }
-
-    async function loginSpotify() {
-      try {
-        const res = await fetch('/api/spotify-config');
-        const config = await res.json();
-        
-        if (!config.clientId) {
-          alert('SPOTIFY_CLIENT_ID 환경변수가 설정되지 않았습니다.');
-          return;
-        }
-
-        const redirectUri = window.location.origin + window.location.pathname;
-        const scopes = ['user-read-private', 'streaming'];
-        const authUrl = `https://accounts.spotify.com/authorize?client_id=${config.clientId}&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scopes.join(' '))}`;
-        
-        window.location.href = authUrl;
-      } catch (e) {
-        alert('Spotify 인증 설정을 가져오는 중 오류가 발생했습니다.');
-      }
-    }
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -694,7 +661,6 @@
       const labelInput = document.getElementById('alarm-label-input');
       const editingIdInput = document.getElementById('editing-alarm-id');
 
-      // Reset checkboxes
       for (let i = 0; i < 7; i++) {
         document.getElementById(`day-${i}`).checked = false;
       }
@@ -716,7 +682,6 @@
         editingIdInput.value = '';
         timeInput.value = '';
         labelInput.value = '';
-        // Default select all days
         for (let i = 0; i < 7; i++) {
           document.getElementById(`day-${i}`).checked = true;
         }
@@ -744,7 +709,6 @@
       }
 
       if (editingId) {
-        // Edit Existing
         const alarm = alarms.find(a => a.id === parseInt(editingId));
         if (alarm) {
           alarm.time = time;
@@ -752,7 +716,6 @@
           alarm.days = selectedDays;
         }
       } else {
-        // Create New
         alarms.push({
           id: Date.now(),
           time,
@@ -822,45 +785,45 @@
     }
 
     function handleSearchKey(e) {
-      if (e.key === 'Enter') searchSpotify();
+      if (e.key === 'Enter') searchYouTube();
     }
 
-    async function searchSpotify() {
+    async function searchYouTube() {
       const query = document.getElementById('song-input').value.trim();
       if (!query) return;
 
       const resultsDiv = document.getElementById('search-results');
       resultsDiv.style.display = 'block';
-      resultsDiv.innerHTML = '<div style="padding:12px; font-size:13px; color:#6b7280;">검색 중...</div>';
+      resultsDiv.innerHTML = '<div style="padding:12px; font-size:13px; color:#6b7280;">YouTube 검색 중...</div>';
 
       try {
-        const res = await fetch('/api/spotify-search', {
+        const res = await fetch('/api/youtube-search', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query, token: spotifyAccessToken })
+          body: JSON.stringify({ query })
         });
 
         const data = await res.json();
         if (data.error) throw new Error(data.error);
 
         resultsDiv.innerHTML = '';
-        if (data.tracks.length === 0) {
+        if (data.videos.length === 0) {
           resultsDiv.innerHTML = '<div style="padding:12px; font-size:13px; color:#6b7280;">검색 결과가 없습니다.</div>';
           return;
         }
 
-        data.tracks.forEach(track => {
+        data.videos.forEach(video => {
           const item = document.createElement('div');
           item.className = 'search-result-item';
           item.innerHTML = `
             <div class="song-meta">
-              <img src="${track.coverUrl}" class="cover-img" alt="cover">
-              <div>
-                <div style="font-weight:600; font-size:14px;">${track.title}</div>
-                <div style="font-size:12px; color:var(--text-muted);">${track.artist}</div>
+              <img src="${video.coverUrl}" class="cover-img" alt="thumbnail">
+              <div style="overflow:hidden;">
+                <div style="font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${video.title}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${video.artist}</div>
               </div>
             </div>
-            <button class="btn" style="padding: 6px 12px; font-size: 12px;" onclick='addToPlaylist(${JSON.stringify(track)})'>+ 추가</button>
+            <button class="btn" style="padding: 6px 12px; font-size: 12px; flex-shrink:0;" onclick='addToPlaylist(${JSON.stringify(video)})'>+ 추가</button>
           `;
           resultsDiv.appendChild(item);
         });
@@ -870,12 +833,12 @@
       }
     }
 
-    function addToPlaylist(track) {
-      if (playlist.some(p => p.id === track.id)) {
-        alert('이미 플레이리스트에 있는 곡입니다.');
+    function addToPlaylist(video) {
+      if (playlist.some(p => p.id === video.id)) {
+        alert('이미 플레이리스트에 있는 동영상입니다.');
         return;
       }
-      playlist.push(track);
+      playlist.push(video);
       localStorage.setItem('playlist', JSON.stringify(playlist));
       renderPlaylist();
       document.getElementById('search-results').style.display = 'none';
@@ -893,7 +856,7 @@
       body.innerHTML = '';
 
       if (playlist.length === 0) {
-        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding: 24px;">플레이리스트가 비어있습니다. 음악을 검색해 추가해보세요!</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding: 24px;">플레이리스트가 비어있습니다. 유튜브 음악을 검색해 추가해보세요!</td></tr>';
         return;
       }
 
@@ -902,8 +865,8 @@
         row.innerHTML = `
           <td>${index + 1}</td>
           <td><img src="${song.coverUrl}" class="cover-img" alt="cover"></td>
-          <td style="font-weight:600;">${song.title}</td>
-          <td>${song.artist}</td>
+          <td style="font-weight:600; font-size:13px; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${song.title}</td>
+          <td style="font-size:13px; color:var(--text-muted);">${song.artist}</td>
           <td><button class="icon-btn" onclick="removeFromPlaylist(${index})">🗑️</button></td>
         `;
         body.appendChild(row);
@@ -913,7 +876,7 @@
     function checkAlarms() {
       const now = new Date();
       const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const currentDay = now.getDay(); // 0: Sun, 1: Mon ... 6: Sat
+      const currentDay = now.getDay();
 
       alarms.forEach(alarm => {
         if (alarm.enabled && alarm.time === current && now.getSeconds() === 0) {
@@ -930,7 +893,6 @@
 
       if (playlist.length > 0) {
         try {
-          // Gemini AI Analysis to Pick Today's Alarm Song
           const res = await fetch('/api/generate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -949,10 +911,10 @@
         selectedSong = playlist.length > 0 
           ? playlist[Math.floor(Math.random() * playlist.length)]
           : { 
-              title: '기상 상쾌한 아침 음악', 
-              artist: 'Gemini AI Default', 
-              coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100',
-              previewUrl: 'https://actions.google.com/sounds/v1/alarms/digital_watch_alarm.ogg'
+              id: 'M7lc1UVf-VE',
+              title: '상쾌한 아침 기상 음악 (YouTube)', 
+              artist: 'YouTube Music', 
+              coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100'
             };
       }
 
@@ -962,17 +924,18 @@
 
       alarmScreen.style.display = 'flex';
 
-      const audio = document.getElementById('audio-player');
-      audio.src = selectedSong.previewUrl || 'https://actions.google.com/sounds/v1/alarms/digital_watch_alarm.ogg';
-      audio.loop = true;
-      audio.play();
+      // Play Video Audio via YouTube IFrame API
+      if (ytPlayer && ytPlayer.loadVideoById) {
+        ytPlayer.loadVideoById(selectedSong.id);
+        ytPlayer.playVideo();
+      }
     }
 
     function stopAlarm() {
       document.getElementById('alarm-screen').style.display = 'none';
-      const audio = document.getElementById('audio-player');
-      audio.pause();
-      audio.currentTime = 0;
+      if (ytPlayer && ytPlayer.stopVideo) {
+        ytPlayer.stopVideo();
+      }
     }
 
     setInterval(checkAlarms, 1000);
