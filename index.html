@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>알람 - YouTube & Gemini AI</title>
+  <title>AI 추천 음악 알람 - YouTube & Gemini AI</title>
   <style>
     :root {
       --primary-color: #10b981;
       --primary-hover: #059669;
-      --youtube-color: #ff0000;
       --bg-color: #f0fdf4;
       --card-bg: #ffffff;
       --text-color: #1f2937;
@@ -243,7 +242,7 @@
       background-color: var(--primary-hover);
     }
 
-    /* Playlist & YouTube Search Styling */
+    /* Playlist Styling */
     .search-box {
       background-color: var(--card-bg);
       padding: 16px;
@@ -389,9 +388,15 @@
       width: 100%;
       max-width: 420px;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .song-header {
+      display: flex;
       align-items: center;
       gap: 16px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
     }
 
     .top-song-info img {
@@ -402,7 +407,7 @@
     }
 
     .song-details h3 {
-      font-size: 16px;
+      font-size: 15px;
       margin-bottom: 4px;
       line-height: 1.2;
     }
@@ -410,6 +415,15 @@
     .song-details p {
       font-size: 13px;
       opacity: 0.8;
+    }
+
+    .ai-reason {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+      border-left: 3px solid #f59e0b;
     }
 
     .alarm-action-btn {
@@ -521,28 +535,29 @@
   <header>
     <div class="header-top">
       <h1>알람</h1>
-      <span style="font-size:12px; background:#fee2e2; color:#b91c1c; padding:4px 8px; border-radius:12px; font-weight:600;">YouTube Powered</span>
+      <span style="font-size:12px; background:#fef3c7; color:#b45309; padding:4px 8px; border-radius:12px; font-weight:600;">✨ AI 취향 추천 알람</span>
     </div>
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('alarm')">알람 설정</button>
-      <button class="tab-btn" onclick="switchTab('playlist')">플레이 리스트</button>
+      <button class="tab-btn" onclick="switchTab('playlist')">취향 분석 플레이리스트</button>
     </div>
   </header>
 
   <main>
     <!-- 알람 탭 -->
     <div id="alarm-tab" class="tab-content active">
-      <div class="alarm-list" id="alarm-list">
-        <!-- 알람 카드가 동적으로 추가됩니다 -->
-      </div>
+      <div class="alarm-list" id="alarm-list"></div>
       <button class="add-btn" onclick="openModal()">+</button>
     </div>
 
     <!-- 플레이 리스트 탭 -->
     <div id="playlist-tab" class="tab-content">
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4;">
+        💡 좋아하는 음악을 플레이리스트에 등록해 두세요! AI가 취향을 분석하여 <b>목록에 없는 새로운 맞춤형 곡</b>을 기상 음악으로 가져옵니다.
+      </p>
       <div class="search-box">
         <div class="search-input-group">
-          <input type="text" id="song-input" class="playlist-input" placeholder="YouTube 음악/가수/음원 검색" onkeyup="handleSearchKey(event)">
+          <input type="text" id="song-input" class="playlist-input" placeholder="좋아하는 가수/곡 검색 (예: IU, NewJeans, Lo-fi)" onkeyup="handleSearchKey(event)">
           <button class="btn" onclick="searchYouTube()">검색</button>
         </div>
         <div id="search-results" class="search-results" style="display:none;"></div>
@@ -558,9 +573,7 @@
             <th>삭제</th>
           </tr>
         </thead>
-        <tbody id="playlist-body">
-          <!-- 곡들이 동적으로 추가됩니다 -->
-        </tbody>
+        <tbody id="playlist-body"></tbody>
       </table>
     </div>
   </main>
@@ -568,17 +581,20 @@
   <!-- 알람 울림 화면 -->
   <div id="alarm-screen">
     <div class="top-song-info">
-      <img id="alarm-cover" src="" alt="Thumbnail">
-      <div class="song-details">
-        <h3 id="alarm-title">곡 제목</h3>
-        <p id="alarm-artist">채널명</p>
+      <div class="song-header">
+        <img id="alarm-cover" src="" alt="Thumbnail">
+        <div class="song-details">
+          <h3 id="alarm-title">추천곡 제목</h3>
+          <p id="alarm-artist">채널명</p>
+        </div>
       </div>
+      <div class="ai-reason" id="ai-reason">✨ Gemini AI 취향 분석 추천 곡 재생 중...</div>
     </div>
-    <h2 style="font-size: 44px; font-weight: 800; text-align: center;">상쾌한 아침입니다!</h2>
+    <h2 style="font-size: 40px; font-weight: 800; text-align: center;">상쾌한 아침입니다!</h2>
     <button class="alarm-action-btn" onclick="stopAlarm()">알람 끄기</button>
   </div>
 
-  <!-- 알람 추가 / 수정 모달 -->
+  <!-- 알람 모달 -->
   <div class="modal" id="alarm-modal">
     <div class="modal-content">
       <h2 id="modal-title">알람 추가</h2>
@@ -614,7 +630,6 @@
     </div>
   </div>
 
-  <!-- YouTube Hidden Player Container -->
   <div id="yt-player"></div>
 
   <script>
@@ -624,15 +639,11 @@
 
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
-    // YouTube IFrame API Ready Handler
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
         height: '1',
         width: '1',
-        playerVars: {
-          'autoplay': 0,
-          'controls': 0
-        }
+        playerVars: { 'autoplay': 0, 'controls': 0 }
       });
     }
 
@@ -703,9 +714,7 @@
 
       const selectedDays = [];
       for (let i = 0; i < 7; i++) {
-        if (document.getElementById(`day-${i}`).checked) {
-          selectedDays.push(i);
-        }
+        if (document.getElementById(`day-${i}`).checked) selectedDays.push(i);
       }
 
       if (editingId) {
@@ -716,13 +725,7 @@
           alarm.days = selectedDays;
         }
       } else {
-        alarms.push({
-          id: Date.now(),
-          time,
-          label,
-          days: selectedDays,
-          enabled: true
-        });
+        alarms.push({ id: Date.now(), time, label, days: selectedDays, enabled: true });
       }
 
       localStorage.setItem('alarms', JSON.stringify(alarms));
@@ -856,7 +859,7 @@
       body.innerHTML = '';
 
       if (playlist.length === 0) {
-        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding: 24px;">플레이리스트가 비어있습니다. 유튜브 음악을 검색해 추가해보세요!</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding: 24px;">취향 분석용 곡이 비어있습니다. 선호하는 곡을 검색해 추가해 보세요!</td></tr>';
         return;
       }
 
@@ -889,44 +892,45 @@
 
     async function triggerAlarm() {
       const alarmScreen = document.getElementById('alarm-screen');
-      let selectedSong = null;
+      let targetSong = null;
+      let aiReasonText = "✨ Gemini AI 취향 분석 추천 곡 재생 중...";
 
-      if (playlist.length > 0) {
-        try {
-          const res = await fetch('/api/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ playlist })
-          });
-          const aiResult = await res.json();
-          if (aiResult.selectedSongId) {
-            selectedSong = playlist.find(s => s.id === aiResult.selectedSongId);
-          }
-        } catch (e) {
-          console.error("AI selection failed, fallback to random", e);
+      try {
+        // Step 1: Gemini AI taste analysis & new song recommendation outside playlist
+        const res = await fetch('/api/recommend-and-play', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ playlist })
+        });
+        const aiData = await res.json();
+        
+        if (aiData.recommendedVideo) {
+          targetSong = aiData.recommendedVideo;
+          aiReasonText = `✨ AI 추천 이유: ${aiData.reason || '취향 맞춤 추천곡'}`;
         }
+      } catch (e) {
+        console.error("AI recommendation flow failed, using fallback", e);
       }
 
-      if (!selectedSong) {
-        selectedSong = playlist.length > 0 
-          ? playlist[Math.floor(Math.random() * playlist.length)]
-          : { 
-              id: 'M7lc1UVf-VE',
-              title: '상쾌한 아침 기상 음악 (YouTube)', 
-              artist: 'YouTube Music', 
-              coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100'
-            };
+      // Fallback
+      if (!targetSong) {
+        targetSong = {
+          id: 'M7lc1UVf-VE',
+          title: '상쾌한 모닝 어쿠스틱 오디오',
+          artist: 'Morning Breeze',
+          coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100'
+        };
       }
 
-      document.getElementById('alarm-title').innerText = selectedSong.title;
-      document.getElementById('alarm-artist').innerText = selectedSong.artist;
-      document.getElementById('alarm-cover').src = selectedSong.coverUrl;
+      document.getElementById('alarm-title').innerText = targetSong.title;
+      document.getElementById('alarm-artist').innerText = targetSong.artist;
+      document.getElementById('alarm-cover').src = targetSong.coverUrl;
+      document.getElementById('ai-reason').innerText = aiReasonText;
 
       alarmScreen.style.display = 'flex';
 
-      // Play Video Audio via YouTube IFrame API
       if (ytPlayer && ytPlayer.loadVideoById) {
-        ytPlayer.loadVideoById(selectedSong.id);
+        ytPlayer.loadVideoById(targetSong.id);
         ytPlayer.playVideo();
       }
     }
