@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>알람</title>
+  <title>알람 - Spotify & Gemini AI</title>
   <style>
     :root {
       --primary-color: #10b981;
       --primary-hover: #059669;
+      --spotify-color: #1db954;
       --bg-color: #f0fdf4;
       --card-bg: #ffffff;
       --text-color: #1f2937;
@@ -31,16 +32,38 @@
     }
 
     header {
-      padding: 24px 24px 12px 24px;
+      padding: 20px 24px 12px 24px;
       background-color: var(--card-bg);
       border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     h1 {
       font-size: 24px;
       font-weight: 700;
       color: var(--primary-color);
-      margin-bottom: 16px;
+    }
+
+    .spotify-auth-btn {
+      background-color: var(--spotify-color);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .tabs {
@@ -77,7 +100,7 @@
     main {
       flex: 1;
       padding: 20px;
-      max-width: 600px;
+      max-width: 650px;
       width: 100%;
       margin: 0 auto;
       position: relative;
@@ -102,7 +125,7 @@
     .alarm-card {
       background-color: var(--card-bg);
       border-radius: 12px;
-      padding: 20px;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -110,22 +133,69 @@
       border: 1px solid var(--border-color);
     }
 
+    .alarm-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .alarm-time {
       font-size: 32px;
       font-weight: 700;
+      line-height: 1;
     }
 
     .alarm-label {
       font-size: 14px;
       color: var(--text-muted);
+    }
+
+    .alarm-days {
+      display: flex;
+      gap: 4px;
       margin-top: 4px;
+    }
+
+    .day-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: #f3f4f6;
+      color: var(--text-muted);
+    }
+
+    .day-badge.active {
+      background-color: #d1fae5;
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .alarm-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-muted);
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    .icon-btn:hover {
+      background-color: #f3f4f6;
+      color: var(--text-color);
     }
 
     .switch {
       position: relative;
       display: inline-block;
-      width: 50px;
-      height: 28px;
+      width: 48px;
+      height: 26px;
     }
 
     .switch input {
@@ -140,14 +210,14 @@
       top: 0; left: 0; right: 0; bottom: 0;
       background-color: #ccc;
       transition: .3s;
-      border-radius: 28px;
+      border-radius: 26px;
     }
 
     .slider:before {
       position: absolute;
       content: "";
-      height: 20px;
-      width: 20px;
+      height: 18px;
+      width: 18px;
       left: 4px;
       bottom: 4px;
       background-color: white;
@@ -187,13 +257,19 @@
       background-color: var(--primary-hover);
     }
 
-    /* Playlist Tab Styling */
-    .playlist-form {
+    /* Playlist & Spotify Search Styling */
+    .search-box {
       background-color: var(--card-bg);
       padding: 16px;
       border-radius: 12px;
       margin-bottom: 20px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-input-group {
       display: flex;
       gap: 8px;
     }
@@ -225,6 +301,32 @@
       background-color: var(--primary-hover);
     }
 
+    .search-results {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .song-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .playlist-table {
       width: 100%;
       background-color: var(--card-bg);
@@ -235,7 +337,7 @@
     }
 
     .playlist-table th, .playlist-table td {
-      padding: 12px 16px;
+      padding: 12px 14px;
       text-align: left;
       border-bottom: 1px solid var(--border-color);
       vertical-align: middle;
@@ -249,8 +351,8 @@
     }
 
     .cover-img {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 6px;
       object-fit: cover;
       background-color: #e5e7eb;
@@ -331,7 +433,7 @@
       box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     }
 
-    /* Modal */
+    /* Modal Styling */
     .modal {
       display: none;
       position: fixed;
@@ -347,32 +449,82 @@
       padding: 24px;
       border-radius: 12px;
       width: 90%;
-      max-width: 400px;
+      max-width: 420px;
     }
 
     .modal-content h2 {
       margin-bottom: 16px;
+      font-size: 20px;
     }
 
-    .modal-content input {
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .modal-content input[type="time"],
+    .modal-content input[type="text"] {
       width: 100%;
       padding: 12px;
-      margin-bottom: 16px;
       border: 1px solid var(--border-color);
       border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .days-selector {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .day-checkbox {
+      display: none;
+    }
+
+    .day-label {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .day-checkbox:checked + .day-label {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
     }
 
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
+      margin-top: 24px;
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>알람</h1>
+    <div class="header-top">
+      <h1>알람</h1>
+      <button id="spotify-login-btn" class="spotify-auth-btn" onclick="loginSpotify()">
+        <span>Spotify 연동</span>
+      </button>
+    </div>
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('alarm')">알람 설정</button>
       <button class="tab-btn" onclick="switchTab('playlist')">플레이 리스트</button>
@@ -390,9 +542,12 @@
 
     <!-- 플레이 리스트 탭 -->
     <div id="playlist-tab" class="tab-content">
-      <div class="playlist-form">
-        <input type="text" id="song-input" class="playlist-input" placeholder="좋아하는 가수나 음악 장르를 입력하세요">
-        <button class="btn" onclick="addSong()">추가</button>
+      <div class="search-box">
+        <div class="search-input-group">
+          <input type="text" id="song-input" class="playlist-input" placeholder="Spotify 음악 검색 (예: IU, BTS, Lofi)" onkeyup="handleSearchKey(event)">
+          <button class="btn" onclick="searchSpotify()">검색</button>
+        </div>
+        <div id="search-results" class="search-results" style="display:none;"></div>
       </div>
 
       <table class="playlist-table">
@@ -402,6 +557,7 @@
             <th>앨범커버</th>
             <th>곡 제목</th>
             <th>아티스트</th>
+            <th>삭제</th>
           </tr>
         </thead>
         <tbody id="playlist-body">
@@ -420,16 +576,39 @@
         <p id="alarm-artist">아티스트</p>
       </div>
     </div>
-    <h2 style="font-size: 48px; font-weight: 800;">기상 시간입니다!</h2>
+    <h2 style="font-size: 44px; font-weight: 800; text-align: center;">상쾌한 아침입니다!</h2>
     <button class="alarm-action-btn" onclick="stopAlarm()">알람 끄기</button>
   </div>
 
-  <!-- 알람 추가 모달 -->
+  <!-- 알람 추가 / 수정 모달 -->
   <div class="modal" id="alarm-modal">
     <div class="modal-content">
-      <h2>알람 추가</h2>
-      <input type="time" id="alarm-time-input">
-      <input type="text" id="alarm-label-input" placeholder="알람 이름 (예: 출근)">
+      <h2 id="modal-title">알람 추가</h2>
+      <input type="hidden" id="editing-alarm-id">
+      
+      <div class="form-group">
+        <label>시간 설정</label>
+        <input type="time" id="alarm-time-input">
+      </div>
+
+      <div class="form-group">
+        <label>알람 이름</label>
+        <input type="text" id="alarm-label-input" placeholder="예: 출근 알람, 기상">
+      </div>
+
+      <div class="form-group">
+        <label>반복 요일</label>
+        <div class="days-selector">
+          <input type="checkbox" id="day-0" class="day-checkbox" value="0"><label for="day-0" class="day-label">일</label>
+          <input type="checkbox" id="day-1" class="day-checkbox" value="1"><label for="day-1" class="day-label">월</label>
+          <input type="checkbox" id="day-2" class="day-checkbox" value="2"><label for="day-2" class="day-label">화</label>
+          <input type="checkbox" id="day-3" class="day-checkbox" value="3"><label for="day-3" class="day-label">수</label>
+          <input type="checkbox" id="day-4" class="day-checkbox" value="4"><label for="day-4" class="day-label">목</label>
+          <input type="checkbox" id="day-5" class="day-checkbox" value="5"><label for="day-5" class="day-label">금</label>
+          <input type="checkbox" id="day-6" class="day-checkbox" value="6"><label for="day-6" class="day-label">토</label>
+        </div>
+      </div>
+
       <div class="modal-actions">
         <button class="btn" style="background:#e5e7eb; color:#374151;" onclick="closeModal()">취소</button>
         <button class="btn" onclick="saveAlarm()">저장</button>
@@ -440,9 +619,60 @@
   <audio id="audio-player"></audio>
 
   <script>
-    let alarms = [];
-    let playlist = [];
-    let alarmCheckInterval = null;
+    let alarms = JSON.parse(localStorage.getItem('alarms') || '[]');
+    let playlist = JSON.parse(localStorage.getItem('playlist') || '[]');
+    let spotifyAccessToken = localStorage.getItem('spotify_token') || null;
+
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
+    window.onload = () => {
+      // Handle Spotify OAuth Redirect Hash
+      const hash = window.location.hash;
+      if (hash) {
+        const params = new URLSearchParams(hash.substring(1));
+        const token = params.get('access_token');
+        if (token) {
+          spotifyAccessToken = token;
+          localStorage.setItem('spotify_token', token);
+          window.location.hash = '';
+        }
+      }
+
+      updateSpotifyButtonStatus();
+      renderAlarms();
+      renderPlaylist();
+    };
+
+    function updateSpotifyButtonStatus() {
+      const btn = document.getElementById('spotify-login-btn');
+      if (spotifyAccessToken) {
+        btn.style.backgroundColor = '#10b981';
+        btn.innerHTML = '<span>Spotify 연동됨 ✓</span>';
+      } else {
+        btn.style.backgroundColor = '#1db954';
+        btn.innerHTML = '<span>Spotify 연동</span>';
+      }
+    }
+
+    async function loginSpotify() {
+      try {
+        const res = await fetch('/api/spotify-config');
+        const config = await res.json();
+        
+        if (!config.clientId) {
+          alert('SPOTIFY_CLIENT_ID 환경변수가 설정되지 않았습니다.');
+          return;
+        }
+
+        const redirectUri = window.location.origin + window.location.pathname;
+        const scopes = ['user-read-private', 'streaming'];
+        const authUrl = `https://accounts.spotify.com/authorize?client_id=${config.clientId}&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scopes.join(' '))}`;
+        
+        window.location.href = authUrl;
+      } catch (e) {
+        alert('Spotify 인증 설정을 가져오는 중 오류가 발생했습니다.');
+      }
+    }
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -457,8 +687,42 @@
       }
     }
 
-    function openModal() {
-      document.getElementById('alarm-modal').style.display = 'flex';
+    function openModal(alarmId = null) {
+      const modal = document.getElementById('alarm-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const timeInput = document.getElementById('alarm-time-input');
+      const labelInput = document.getElementById('alarm-label-input');
+      const editingIdInput = document.getElementById('editing-alarm-id');
+
+      // Reset checkboxes
+      for (let i = 0; i < 7; i++) {
+        document.getElementById(`day-${i}`).checked = false;
+      }
+
+      if (alarmId) {
+        const alarm = alarms.find(a => a.id === alarmId);
+        if (alarm) {
+          modalTitle.innerText = '알람 수정';
+          editingIdInput.value = alarm.id;
+          timeInput.value = alarm.time;
+          labelInput.value = alarm.label;
+          (alarm.days || []).forEach(day => {
+            const cb = document.getElementById(`day-${day}`);
+            if (cb) cb.checked = true;
+          });
+        }
+      } else {
+        modalTitle.innerText = '알람 추가';
+        editingIdInput.value = '';
+        timeInput.value = '';
+        labelInput.value = '';
+        // Default select all days
+        for (let i = 0; i < 7; i++) {
+          document.getElementById(`day-${i}`).checked = true;
+        }
+      }
+
+      modal.style.display = 'flex';
     }
 
     function closeModal() {
@@ -468,30 +732,82 @@
     function saveAlarm() {
       const time = document.getElementById('alarm-time-input').value;
       const label = document.getElementById('alarm-label-input').value || '알람';
+      const editingId = document.getElementById('editing-alarm-id').value;
       
       if (!time) return alert('시간을 선택해주세요.');
 
-      alarms.push({ id: Date.now(), time, label, enabled: true });
+      const selectedDays = [];
+      for (let i = 0; i < 7; i++) {
+        if (document.getElementById(`day-${i}`).checked) {
+          selectedDays.push(i);
+        }
+      }
+
+      if (editingId) {
+        // Edit Existing
+        const alarm = alarms.find(a => a.id === parseInt(editingId));
+        if (alarm) {
+          alarm.time = time;
+          alarm.label = label;
+          alarm.days = selectedDays;
+        }
+      } else {
+        // Create New
+        alarms.push({
+          id: Date.now(),
+          time,
+          label,
+          days: selectedDays,
+          enabled: true
+        });
+      }
+
+      localStorage.setItem('alarms', JSON.stringify(alarms));
       closeModal();
       renderAlarms();
+    }
+
+    function deleteAlarm(id) {
+      if (confirm('이 알람을 삭제하시겠습니까?')) {
+        alarms = alarms.filter(a => a.id !== id);
+        localStorage.setItem('alarms', JSON.stringify(alarms));
+        renderAlarms();
+      }
     }
 
     function renderAlarms() {
       const list = document.getElementById('alarm-list');
       list.innerHTML = '';
 
+      if (alarms.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding: 40px; color: var(--text-muted);">설정된 알람이 없습니다. + 버튼을 눌러 추가해보세요!</div>';
+        return;
+      }
+
       alarms.forEach(alarm => {
         const card = document.createElement('div');
         card.className = 'alarm-card';
+        
+        let daysHtml = '';
+        DAY_NAMES.forEach((dayName, idx) => {
+          const isActive = (alarm.days || []).includes(idx);
+          daysHtml += `<span class="day-badge ${isActive ? 'active' : ''}">${dayName}</span>`;
+        });
+
         card.innerHTML = `
-          <div>
+          <div class="alarm-info">
             <div class="alarm-time">${alarm.time}</div>
             <div class="alarm-label">${alarm.label}</div>
+            <div class="alarm-days">${daysHtml}</div>
           </div>
-          <label class="switch">
-            <input type="checkbox" ${alarm.enabled ? 'checked' : ''} onchange="toggleAlarm(${alarm.id})">
-            <span class="slider"></span>
-          </label>
+          <div class="alarm-controls">
+            <button class="icon-btn" onclick="openModal(${alarm.id})" title="수정">✏️</button>
+            <button class="icon-btn" onclick="deleteAlarm(${alarm.id})" title="삭제">🗑️</button>
+            <label class="switch">
+              <input type="checkbox" ${alarm.enabled ? 'checked' : ''} onchange="toggleAlarm(${alarm.id})">
+              <span class="slider"></span>
+            </label>
+          </div>
         `;
         list.appendChild(card);
       });
@@ -499,43 +815,96 @@
 
     function toggleAlarm(id) {
       const alarm = alarms.find(a => a.id === id);
-      if (alarm) alarm.enabled = !alarm.enabled;
+      if (alarm) {
+        alarm.enabled = !alarm.enabled;
+        localStorage.setItem('alarms', JSON.stringify(alarms));
+      }
     }
 
-    async function addSong() {
-      const input = document.getElementById('song-input');
-      const query = input.value.trim();
+    function handleSearchKey(e) {
+      if (e.key === 'Enter') searchSpotify();
+    }
+
+    async function searchSpotify() {
+      const query = document.getElementById('song-input').value.trim();
       if (!query) return;
 
+      const resultsDiv = document.getElementById('search-results');
+      resultsDiv.style.display = 'block';
+      resultsDiv.innerHTML = '<div style="padding:12px; font-size:13px; color:#6b7280;">검색 중...</div>';
+
       try {
-        const res = await fetch('/api/generate', {
+        const res = await fetch('/api/spotify-search', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: query, existingPlaylist: playlist })
+          body: JSON.stringify({ query, token: spotifyAccessToken })
         });
-        const songData = await res.json();
-        
-        if (songData.error) throw new Error(songData.error);
 
-        playlist.push(songData);
-        input.value = '';
-        renderPlaylist();
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        resultsDiv.innerHTML = '';
+        if (data.tracks.length === 0) {
+          resultsDiv.innerHTML = '<div style="padding:12px; font-size:13px; color:#6b7280;">검색 결과가 없습니다.</div>';
+          return;
+        }
+
+        data.tracks.forEach(track => {
+          const item = document.createElement('div');
+          item.className = 'search-result-item';
+          item.innerHTML = `
+            <div class="song-meta">
+              <img src="${track.coverUrl}" class="cover-img" alt="cover">
+              <div>
+                <div style="font-weight:600; font-size:14px;">${track.title}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${track.artist}</div>
+              </div>
+            </div>
+            <button class="btn" style="padding: 6px 12px; font-size: 12px;" onclick='addToPlaylist(${JSON.stringify(track)})'>+ 추가</button>
+          `;
+          resultsDiv.appendChild(item);
+        });
+
       } catch (err) {
-        alert('곡 추천을 가져오는 데 실패했습니다.');
+        resultsDiv.innerHTML = `<div style="padding:12px; font-size:13px; color:red;">검색 에러: ${err.message}</div>`;
       }
+    }
+
+    function addToPlaylist(track) {
+      if (playlist.some(p => p.id === track.id)) {
+        alert('이미 플레이리스트에 있는 곡입니다.');
+        return;
+      }
+      playlist.push(track);
+      localStorage.setItem('playlist', JSON.stringify(playlist));
+      renderPlaylist();
+      document.getElementById('search-results').style.display = 'none';
+      document.getElementById('song-input').value = '';
+    }
+
+    function removeFromPlaylist(index) {
+      playlist.splice(index, 1);
+      localStorage.setItem('playlist', JSON.stringify(playlist));
+      renderPlaylist();
     }
 
     function renderPlaylist() {
       const body = document.getElementById('playlist-body');
       body.innerHTML = '';
 
+      if (playlist.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding: 24px;">플레이리스트가 비어있습니다. 음악을 검색해 추가해보세요!</td></tr>';
+        return;
+      }
+
       playlist.forEach((song, index) => {
         const row = document.createElement('tr');
         row.innerHTML = `
           <td>${index + 1}</td>
           <td><img src="${song.coverUrl}" class="cover-img" alt="cover"></td>
-          <td>${song.title}</td>
+          <td style="font-weight:600;">${song.title}</td>
           <td>${song.artist}</td>
+          <td><button class="icon-btn" onclick="removeFromPlaylist(${index})">🗑️</button></td>
         `;
         body.appendChild(row);
       });
@@ -544,28 +913,57 @@
     function checkAlarms() {
       const now = new Date();
       const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const currentDay = now.getDay(); // 0: Sun, 1: Mon ... 6: Sat
 
       alarms.forEach(alarm => {
         if (alarm.enabled && alarm.time === current && now.getSeconds() === 0) {
-          triggerAlarm();
+          if ((alarm.days || []).includes(currentDay)) {
+            triggerAlarm();
+          }
         }
       });
     }
 
-    function triggerAlarm() {
+    async function triggerAlarm() {
       const alarmScreen = document.getElementById('alarm-screen');
-      const song = playlist.length > 0 
-        ? playlist[Math.floor(Math.random() * playlist.length)]
-        : { title: '기상 상쾌한 아침 음악', artist: 'Gemini AI Recommend', coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100' };
+      let selectedSong = null;
 
-      document.getElementById('alarm-title').innerText = song.title;
-      document.getElementById('alarm-artist').innerText = song.artist;
-      document.getElementById('alarm-cover').src = song.coverUrl;
+      if (playlist.length > 0) {
+        try {
+          // Gemini AI Analysis to Pick Today's Alarm Song
+          const res = await fetch('/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playlist })
+          });
+          const aiResult = await res.json();
+          if (aiResult.selectedSongId) {
+            selectedSong = playlist.find(s => s.id === aiResult.selectedSongId);
+          }
+        } catch (e) {
+          console.error("AI selection failed, fallback to random", e);
+        }
+      }
+
+      if (!selectedSong) {
+        selectedSong = playlist.length > 0 
+          ? playlist[Math.floor(Math.random() * playlist.length)]
+          : { 
+              title: '기상 상쾌한 아침 음악', 
+              artist: 'Gemini AI Default', 
+              coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=100',
+              previewUrl: 'https://actions.google.com/sounds/v1/alarms/digital_watch_alarm.ogg'
+            };
+      }
+
+      document.getElementById('alarm-title').innerText = selectedSong.title;
+      document.getElementById('alarm-artist').innerText = selectedSong.artist;
+      document.getElementById('alarm-cover').src = selectedSong.coverUrl;
 
       alarmScreen.style.display = 'flex';
 
       const audio = document.getElementById('audio-player');
-      audio.src = 'https://actions.google.com/sounds/v1/alarms/digital_watch_alarm.ogg';
+      audio.src = selectedSong.previewUrl || 'https://actions.google.com/sounds/v1/alarms/digital_watch_alarm.ogg';
       audio.loop = true;
       audio.play();
     }
